@@ -231,6 +231,10 @@
 (global-so-long-mode 1)                              ; Mitigate slowness due to very long lines
 (when (display-graphic-p) (setq confirm-kill-emacs 'y-or-n-p)); Prevent quitting by accident
 
+; do not activate the mark when using C-x C-x
+(when (>= emacs-major-version 31)
+  (setopt exchange-point-and-mark-highlight-region nil))
+
 ;; forbid moving point into read-only part of the prompt
 (setq minibuffer-prompt-properties '(read-only t cursor-intangible t face minibuffer-prompt))
 (add-hook 'minibuffer-setup-hook #'cursor-intangible-mode)
