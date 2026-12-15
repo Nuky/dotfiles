@@ -305,7 +305,8 @@
   (use-package ultra-scroll :ensure t
     :init
     (setq scroll-conservatively 101 ; important !
-          scroll-margin 3)
+          scroll-margin 3
+          ultra-scroll-throttle-mode-line t) ; cache the (doom-)modeline while scrolling, refresh every 0.25s
     :config
     (ultra-scroll-mode 1)))
 
