@@ -66,8 +66,8 @@ bindkey -e  # emacs keybindings
 if [[ "$OSTYPE" == "darwin"* ]]; then
     bindkey "\e[1;5D" backward-word    # ctrl-left to move to previous word
     bindkey "\e[1;5C" forward-word     # ctrl-right to move to next word
-    bindkey "[D" backward-word         # meta-left to move to previous word
-    bindkey "[C" forward-word          # meta-right to move to next word
+    bindkey "\e[1;3D" backward-word    # meta-left to move to previous word
+    bindkey "\e[1;3C" forward-word     # meta-right to move to next word
     bindkey "\e[H" beginning-of-line   # Home as C-a
     bindkey "\e[F" end-of-line         # End as C-e
 #else
