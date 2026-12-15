@@ -516,6 +516,12 @@
 ;;; eglot - M-x eglot to start
 (when (>= emacs-major-version 29)
   (use-package eglot :ensure nil
+    :config
+    ;; Don't watch dependencies outside the project
+    ;; Suggested by eglot's maintainer for large Python projects (joaotavora/eglot#1568).
+    (setq eglot-watch-files-outside-project-root nil)
+    ;; kqueue (macos) refuses watches beyond a few hundred fds
+    (when (eq system-type 'darwin) (setq eglot-max-file-watches 900))
     :custom
     (eglot-autoshutdown t)                  ; stop the server when its last buffer closes
     (eglot-events-buffer-config '(:size 0 :format full)) ; no JSON-RPC log (faster); set :size back to 2000000 to debug
