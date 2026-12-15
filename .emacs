@@ -587,6 +587,21 @@
     "Filter-return advice for `breadcrumb--header-line': leading space and symbol-kind icons."
     (concat " " (my/breadcrumb--add-kind-icons crumbs)))
   (advice-add 'breadcrumb--header-line :filter-return #'my/breadcrumb-header-line-decorate)
+  ;; Cache the header line per window: it's rebuilt on every redisplay, a big source of garbage while scrolling.
+  ;; Header-line :eval runs with the displayed window selected, so `nil' is that window.
+  ;; Chars tick, since `buffer-modified-tick' also moves when jit-lock fontifies scrolled-in text.
+  ;; The 1s expiry picks up the imenu index, which breadcrumb refreshes from an idle timer after the edit.
+  (defun my/breadcrumb-header-line-cached (orig)
+    "Around advice for `breadcrumb--header-line': reuse the last string while nothing changed."
+    (let ((key (list (current-buffer) (point) (buffer-chars-modified-tick) (window-width)))
+          (c (window-parameter nil 'my/breadcrumb-cache)))
+      (if (and c (equal (car c) key) (< (- (float-time) (cadr c)) 1.0))
+          (cddr c)
+        (let ((s (funcall orig)))
+          (set-window-parameter nil 'my/breadcrumb-cache (cons key (cons (float-time) s)))
+          s))))
+  (advice-add 'breadcrumb--header-line :around #'my/breadcrumb-header-line-cached
+              '((depth . -100)))               ; outermost, so the icon decoration is cached too
   ;; A little vertical padding around every header line (flat-button: box drawn in the background color).
   ;; Emacs 31 draws non-selected windows with `header-line-inactive', which modus defines
   ;; without inheriting from `header-line', so it needs the padding too.
